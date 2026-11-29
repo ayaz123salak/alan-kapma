@@ -133,13 +133,9 @@ export class Territory {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    for (let i = 0; i < this.tiles.length; i++) {
-      const owner = this.tiles[i];
-      if (!owner || !this.colors[owner]) continue;
-      ctx.fillStyle = this.colors[owner];
-      ctx.globalAlpha = 0.8;
-      ctx.fillRect((i % cols) * sx, Math.floor(i / cols) * sy, sx + 0.5, sy + 0.5);
-    }
+    // 62500 kareyi tek tek çizme: hazır harita dokusunu bir keltaşır.
+    ctx.globalAlpha = 0.8;
+    ctx.drawImage(this.canvas, 0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = 1;
 
     for (const trail of trails || []) {
