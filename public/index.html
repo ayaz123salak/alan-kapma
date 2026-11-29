@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yılan Simülasyonu — ALAN KAPMACALI İSTANBUL | Online 3D</title>
+  <meta name="description" content="Ücretsiz 3D yılan simülasyonu: Google Chrome, Opera GX ve Opera'da oynanabilir. Yılanınla iz çiz, kapalı alanları ele geçir, gerçek zamanlı çok oyunculu yarış.">
+  <meta name="keywords" content="yılan simülasyonu, yılan oyunu, 3D yılan, online yılan oyunu, çok oyunculu yılan, alan kapma, Opera GX oyunu, Chrome oyunu, İstanbul oyunu">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#08131f">
+  <link rel="canonical" href="/">
+  <link rel="icon" type="image/svg+xml" href="/assets/snake.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yılan Sim">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yılan Simülasyonu — Alan Kapmacali Istanbul">
+  <meta property="og:description" content="Tarayıcıda oynanan ücretsiz 3D yılan simülasyonu. İz çiz, alan kapla, gerçek rakiplerle yarış.">
+  <meta property="og:image" content="/assets/game-photo.jpg">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yılan Simülasyonu — Alan Kapmacali Istanbul">
+  <meta name="twitter:description" content="Chrome, Opera GX ve Opera'da ücretsiz 3D yılan simülasyonu.">
+  <meta name="twitter:image" content="/assets/game-photo.jpg">
+  <script>
+    var origin = location.origin;
+    document.querySelector('link[rel="canonical"]').href = origin + '/';
+    document.querySelector('meta[property="og:url"]').content = origin + '/';
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Yılan Simülasyonu — Alan Kapmacali Istanbul",
+      "description": "Google Chrome, Opera GX ve Opera'da çalışan ücretsiz 3D yılan simülasyonu. Oyuncular yılan gövdesiyle iz çizer, kapalı şekillerin içindeki kareleri ele geçirir.",
+      "genre": ["Action", "Strategy", "Multiplayer"],
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web browser",
+      "browserRequirements": "Google Chrome, Opera GX, Opera",
+      "image": "/assets/game-photo.jpg",
+      "url": "/",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- MENÜ -->
+    <section id="menu" class="screen menu-screen">
+      <div class="menu-grain"></div>
+      <header class="menu-header">
+        <div class="brand">
+          <span class="brand-mark"><svg class="snake-glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 48 C7 34 21 26 28 34 C35 42 46 38 48 26 C50 15 39 11 34 19" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="19" r="9" fill="currentColor"/><circle cx="37.5" cy="16" r="2.6" fill="#07131f"/><path d="M41 23 L50 25" fill="none" stroke="#ff5b73" stroke-width="3" stroke-linecap="round"/></svg></span>
+          <div>
+            <h1>ALAN KAPMACALI <span>İSTANBUL</span></h1>
+            <p>Ücretsiz 3D yılan simülasyonu — şehri yılanınla boya. Gerçek zamanlı çok oyunculu.</p>
+          </div>
+        </div>
+        <div id="connection-badge" class="badge offline"><i></i><span>Sunucuya bağlanılıyor…</span></div>
+      </header>
+
+      <div class="menu-body">
+        <div class="menu-panel">
+          <div class="step-title"><span>01</span> Oyuncu adı</div>
+          <div class="name-row">
+            <input id="player-name" maxlength="16" placeholder="Kaptan adın" autocomplete="off" spellcheck="false">
+            <span id="name-error" class="field-error"></span>
+          </div>
+
+          <div class="step-title"><span>02</span> Rengini seç</div>
+          <div id="color-picker" class="color-picker"></div>
+
+          <div class="step-title"><span>03</span> Sunucu seç</div>
+          <div class="server-list">
+            <button class="server-card" data-server="1" type="button">
+              <span class="server-index">01</span>
+              <span class="server-info">
+                <strong>SERVER 1</strong>
+                <small>Şehir · 2D Üstten — 15000 kare · 100×150</small>
+              </span>
+              <span class="server-meta"><b id="count-1">—</b><small>oyuncu</small></span>
+              <span class="server-arrow">→</span>
+            </button>
+            <button class="server-card" data-server="2" type="button">
+              <span class="server-index">02</span>
+              <span class="server-info">
+                <strong>SERVER 2</strong>
+                <small>Şehir · 3D Normal — 15000 kare · 100×150</small>
+              </span>
+              <span class="server-meta"><b id="count-2">—</b><small>oyuncu</small></span>
+              <span class="server-arrow">→</span>
+            </button>
+          </div>
+          <button id="play-button" class="play-button" disabled type="button">
+            <span>SUNUCUYA GİR</span><span class="play-arrow">▶</span>
+          </button>
+          <button id="install-button" class="install-button hidden" type="button">📲 PC / TELEFONA KUR</button>
+          <p id="install-hint" class="menu-hint hidden"></p>
+          <p class="menu-hint">Sunucu seçilmeden oyun başlamaz. İz bırakıp kapalı bir şekil çizerek alan kapla.</p>
+        </div>
+
+        <aside class="menu-side">
+          <div class="game-photo-wrap">
+            <img class="game-photo" src="/assets/game-photo.jpg" alt="Oyun fotoğrafı">
+          </div>
+          <div class="preview-card">
+            <div class="preview-art"><span class="preview-street"></span><span class="preview-blocks"></span><span class="preview-sun"></span></div>
+            <h3>AVM · ŞOK · A101 · BİM</h3>
+            <p>Sadece şehir var: az sayıda ev, mağazalar ve geniş yollar. Binaların içine girilemiyor.</p>
+          </div>
+          <div class="rules-card">
+            <h3>Nasıl oynanır?</h3>
+            <ol>
+              <li>Kendi bölgenin dışına çık, arkanında renkli iz kalsın.</li>
+              <li>Tekrar kendi alanına dön.</li>
+              <li>Kapalı şeklin içindeki tüm kareler senin olsun.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+      <footer class="menu-footer"><span>THREE.JS · WEBSOCKET · SQLITE</span><span id="build-tag">v1.0 · İSTANBUL</span></footer>
+    </section>
+
+    <!-- OYUN ARYÜZÜ -->
+    <section id="hud" class="screen hud hidden">
+      <div class="hud-top">
+        <div class="hud-card player-card">
+          <span id="hud-color" class="hud-dot"></span>
+          <div><small>OYUNCU</small><strong id="hud-name">—</strong></div>
+        </div>
+        <div class="hud-card stat-card snake-stat"><svg class="snake-glyph" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 48 C7 34 21 26 28 34 C35 42 46 38 48 26 C50 15 39 11 34 19" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="19" r="9" fill="currentColor"/><circle cx="37.5" cy="16" r="2.6" fill="#07131f"/><path d="M41 23 L50 25" fill="none" stroke="#ff5b73" stroke-width="3" stroke-linecap="round"/></svg><div><small>KARELER</small><strong id="hud-tiles">0</strong></div></div>
+        <div class="hud-card stat-card"><small>ALAN</small><strong id="hud-percent">0%</strong></div>
+        <div class="hud-card server-card"><small>SUNUCU</small><strong id="hud-server">—</strong></div>
+        <div class="hud-card fps-card"><small>FPS</small><strong id="hud-fps">0</strong></div>
+        <button id="leave-button" class="leave-button" type="button">ÇIKIŞ <span>ESC</span></button>
+      </div>
+
+      <div id="crosshair" class="crosshair"><span></span><span></span></div>
+      <div id="capture-toast" class="capture-toast"></div>
+      <div id="notice" class="notice"></div>
+
+      <div class="hud-bottom">
+        <div class="controls-bar">
+          <div class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Hareket</span></div>
+          <div class="key-group"><kbd class="wide">SHIFT</kbd><span>Koş</span></div>
+          <div class="key-group"><kbd class="wide">SPACE</kbd><span>Zıpla</span></div>
+          <div class="key-group"><kbd class="wide">MOUSE</kbd><span>Kamera</span></div>
+          <div class="key-group"><kbd>ESC</kbd><span>İmleç</span></div>
+        </div>
+        <div class="minimap-wrap"><canvas id="minimap" width="120" height="180"></canvas><span>HARİTA</span></div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="joystick" class="joystick"><div id="joystick-knob" class="joystick-knob"></div></div>
+        <div class="touch-actions">
+          <button id="touch-run" class="touch-btn" type="button">KOŞ</button>
+          <button id="touch-jump" class="touch-btn" type="button">ZIPLA</button>
+        </div>
+      </div>
+
+      <div id="lock-overlay" class="lock-overlay hidden">
+        <div class="lock-box">
+          <h2>Oyuna devam et</h2>
+          <p>Fareyi oyun ekranına kilitlemek için tıkla. ESC ile serbest bırakabilirsin.</p>
+          <button id="resume-button" type="button">DEVAM ET</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

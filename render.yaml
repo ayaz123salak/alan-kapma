@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: alan-kapma
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 4173
+      - key: HOST
+        value: 0.0.0.0

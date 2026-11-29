@@ -1,0 +1,16 @@
+{
+  "name": "alan-kapmacali-istanbul",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gercek zamanli cok oyunculu yilan alan kapma oyunu - Istanbul sehir haritasi, 2D ve 3D sunucular",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
