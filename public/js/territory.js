@@ -61,7 +61,6 @@ export class Territory {
     } else {
       // Sadece değişen kareleri boya; 62500 kareyi baştan çizme.
       for (const index of indices) if (index >= 0 && index < this.tiles.length) this.paintTile(index);
-      this.drawGrid();
       this.texture.needsUpdate = true;
     }
   }
@@ -72,7 +71,6 @@ export class Territory {
       this.tiles[index] = 0;
       this.paintTile(index);
     }
-    this.drawGrid();
     this.texture.needsUpdate = true;
   }
 
@@ -87,28 +85,9 @@ export class Territory {
     if (!owner || !this.colors[owner]) return;
     ctx.globalAlpha = 0.85;
     ctx.fillStyle = this.colors[owner];
-    ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
-    ctx.globalAlpha = 0.95;
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    ctx.fillRect(x + 1, y + 1, cell - 2, 2);
+    // Izgara çizgisi kalmaması için kareyi tamamen doldur.
+    ctx.fillRect(x, y, cell, cell);
     ctx.globalAlpha = 1;
-  }
-
-  drawGrid() {
-    const ctx = this.ctx;
-    const { cols, rows } = this.config;
-    const cell = this.canvas.width / cols;
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let c = 0; c <= cols; c++) {
-      ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, this.canvas.height);
-    }
-    for (let r = 0; r <= rows; r++) {
-      ctx.moveTo(0, r * cell); ctx.lineTo(this.canvas.width, r * cell);
-    }
-    ctx.stroke();
   }
 
   redraw() {
@@ -117,7 +96,6 @@ export class Territory {
     for (let i = 0; i < this.tiles.length; i++) {
       if (this.tiles[i] && this.colors[this.tiles[i]]) this.paintTile(i);
     }
-    this.drawGrid();
     this.texture.needsUpdate = true;
   }
 

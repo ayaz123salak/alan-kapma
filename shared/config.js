@@ -30,11 +30,12 @@
 
   const CAPTURE = {
     startTiles: 5,
-    minTrailPoints: 14,
-    minPerimeter: 18,
-    minArea: 14,
+    // Küçük şekiller de kapanabilsin: eşikler düşürüldü.
+    minTrailPoints: 5,
+    minPerimeter: 5,
+    minArea: 2,
     maxTrailPoints: 600,
-    sampleDistance: 0.75,
+    sampleDistance: 0.5,
     cooldownMs: 700,
     trailHitRadius: 1.2,
     respawnInvulnMs: 1200
