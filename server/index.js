@@ -34,6 +34,11 @@ for (const world of worlds.values()) {
     const victim = world.ownerInfo[victimId]?.name || victimId;
     console.log(`[death] ${victim} -> ${killerName} (server ${world.id})`);
   };
+  world.onWipe = (playerId, tiles) => {
+    const name = world.ownerInfo[playerId]?.name || playerId;
+    broadcast(world, { type: 'wipe', playerId, tiles, count: tiles.length });
+    console.log(`[sil] ${name} ayrıldı, ${tiles.length} kare silindi (server ${world.id})`);
+  };
 }
 
 const MIME = {

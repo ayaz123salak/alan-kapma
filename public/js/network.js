@@ -58,6 +58,9 @@ export class Network {
         case 'death':
           this.handlers.onDeath?.(msg);
           break;
+        case 'wipe':
+          this.handlers.onWipe?.(msg);
+          break;
         case 'error':
           this.handlers.onError?.(msg.text);
           break;

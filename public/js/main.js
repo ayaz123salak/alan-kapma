@@ -57,6 +57,7 @@ const network = new Network({
       ui.showNotice(`${event.killerName} bir oyuncunun çizgisini bozdu`);
     }
   },
+  onWipe: (event) => game?.onWipe(event),
   onError: (text) => ui.showNotice(text),
   onClose: () => {
     ui.setOffline();

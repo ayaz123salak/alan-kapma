@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GameConfig } from './config.js';
 
 function labelSprite(name, color) {
   const canvas = document.createElement('canvas');
@@ -27,7 +28,7 @@ function labelSprite(name, color) {
 }
 
 export class Avatar {
-  constructor(scene, data) {
+  constructor(scene, data, serverId = 2) {
     this.scene = scene;
     this.id = data.id;
     this.name = data.name;
@@ -39,7 +40,11 @@ export class Avatar {
     this.moving = false;
     this.sprinting = false;
     this.grounded = true;
-    this.segmentCount = 5;
+    const growth = (GameConfig.AVATAR && GameConfig.AVATAR[serverId]) || { minSegments: 5, maxSegments: 26, tilesPerSegment: 10 };
+    this.minSegments = growth.minSegments;
+    this.maxSegments = growth.maxSegments;
+    this.tilesPerSegment = growth.tilesPerSegment;
+    this.segmentCount = this.minSegments;
     this.path = [];
     this.time = 0;
 
@@ -76,7 +81,7 @@ export class Avatar {
 
     this.segments = [];
     const segmentGeometry = new THREE.SphereGeometry(1, 12, 10);
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < this.maxSegments; i++) {
       const segment = new THREE.Mesh(segmentGeometry, i % 4 === 3 ? stripe : skin);
       const scale = 0.82 - i * 0.017;
       segment.scale.set(scale, scale * 0.85, scale);
@@ -93,7 +98,10 @@ export class Avatar {
   }
 
   setSize(tiles) {
-    this.segmentCount = Math.max(5, Math.min(26, 5 + Math.floor(tiles / 10)));
+    this.segmentCount = Math.max(
+      this.minSegments,
+      Math.min(this.maxSegments, this.minSegments + Math.floor(tiles / this.tilesPerSegment))
+    );
   }
 
   setState(data, tiles) {

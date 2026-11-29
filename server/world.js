@@ -215,6 +215,32 @@ class GameWorld {
     const player = this.players.get(id);
     if (!player) return null;
     this.players.delete(id);
+
+    // Oyundan ayrılan oyuncunun kapladığı kareler ve izi silinir.
+    const changed = [];
+    const cols = this.config.cols;
+    const now = Date.now();
+    this.db.beginTileBatch();
+    try {
+      for (let i = 0; i < this.tiles.length; i++) {
+        if (this.tiles[i] !== id) continue;
+        this.tiles[i] = 0;
+        this.db.writeTile(this.id, i % cols, Math.floor(i / cols), 0, now);
+        changed.push(i);
+      }
+      this.db.endTileBatch(this.id, id, 0);
+    } catch (error) {
+      this.db.cancelTileBatch();
+      for (const index of changed) this.tiles[index] = id;
+      console.error('[db] çıkış temizliği hatası:', error.message);
+    }
+
+    if (changed.length) {
+      this.recomputeCounts();
+      if (this.onWipe) this.onWipe(id, changed);
+    }
+    delete this.ownerInfo[id];
+    player.trail.length = 0;
     return player;
   }
 

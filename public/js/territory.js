@@ -14,13 +14,14 @@ export class Territory {
     this.tiles = new Uint16Array(cols * rows);
     this.colors = {};
     this.canvas = document.createElement('canvas');
-    this.canvas.width = cols * 8;
-    this.canvas.height = rows * 8;
+    this.canvas.width = cols * 4;
+    this.canvas.height = rows * 4;
     this.ctx = this.canvas.getContext('2d');
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.magFilter = THREE.LinearFilter;
-    this.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    this.texture.minFilter = THREE.LinearFilter;
+    this.texture.generateMipmaps = false;
 
     const material = new THREE.MeshBasicMaterial({
       map: this.texture, transparent: true, opacity: 0.72,
@@ -41,45 +42,82 @@ export class Territory {
 
   setOwners(owners) {
     if (!owners) return;
-    for (const [id, info] of Object.entries(owners)) this.colors[id] = info.color;
-    this.redraw();
+    let changed = false;
+    for (const [id, info] of Object.entries(owners)) {
+      if (this.colors[id] !== info.color) { this.colors[id] = info.color; changed = true; }
+    }
+    // Snapshot gelince gereksiz yere 15000 kareyi yeniden çizme.
+    if (changed) this.redraw();
   }
 
   applyCapture(playerId, indices, color) {
-    if (color) this.colors[playerId] = color;
+    let colorChanged = false;
+    if (color && this.colors[playerId] !== color) { this.colors[playerId] = color; colorChanged = true; }
     for (const index of indices) {
       if (index >= 0 && index < this.tiles.length) this.tiles[index] = Number(playerId);
     }
-    this.redraw();
+    if (colorChanged) {
+      this.redraw();
+    } else {
+      // Sadece değişen kareleri boya; 15000 kareyi baştan çizme.
+      for (const index of indices) if (index >= 0 && index < this.tiles.length) this.paintTile(index);
+      this.drawGrid();
+      this.texture.needsUpdate = true;
+    }
+  }
+
+  clearTiles(indices) {
+    for (const index of indices) {
+      if (index < 0 || index >= this.tiles.length) continue;
+      this.tiles[index] = 0;
+      this.paintTile(index);
+    }
+    this.drawGrid();
+    this.texture.needsUpdate = true;
+  }
+
+  paintTile(index) {
+    const ctx = this.ctx;
+    const { cols } = this.config;
+    const cell = this.canvas.width / cols;
+    const owner = this.tiles[index];
+    const x = (index % cols) * cell;
+    const y = Math.floor(index / cols) * cell;
+    ctx.clearRect(x, y, cell, cell);
+    if (!owner || !this.colors[owner]) return;
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = this.colors[owner];
+    ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(x + 1, y + 1, cell - 2, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  drawGrid() {
+    const ctx = this.ctx;
+    const { cols, rows } = this.config;
+    const cell = this.canvas.width / cols;
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = 0; c <= cols; c++) {
+      ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, this.canvas.height);
+    }
+    for (let r = 0; r <= rows; r++) {
+      ctx.moveTo(0, r * cell); ctx.lineTo(this.canvas.width, r * cell);
+    }
+    ctx.stroke();
   }
 
   redraw() {
     const ctx = this.ctx;
-    const { cols, rows } = this.config;
-    const cell = this.canvas.width / cols;
-
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     for (let i = 0; i < this.tiles.length; i++) {
-      const owner = this.tiles[i];
-      if (!owner || !this.colors[owner]) continue;
-      const x = (i % cols) * cell;
-      const y = Math.floor(i / cols) * cell;
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = this.colors[owner];
-      ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
-      ctx.globalAlpha = 0.95;
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
-      ctx.fillRect(x + 1, y + 1, cell - 2, 2);
+      if (this.tiles[i] && this.colors[this.tiles[i]]) this.paintTile(i);
     }
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.13)';
-    ctx.lineWidth = 1;
-    for (let c = 0; c <= cols; c++) {
-      ctx.beginPath(); ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, this.canvas.height); ctx.stroke();
-    }
-    for (let r = 0; r <= rows; r++) {
-      ctx.beginPath(); ctx.moveTo(0, r * cell); ctx.lineTo(this.canvas.width, r * cell); ctx.stroke();
-    }
+    this.drawGrid();
     this.texture.needsUpdate = true;
   }
 

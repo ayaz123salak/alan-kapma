@@ -40,6 +40,12 @@
     respawnInvulnMs: 1200
   };
 
+  // Yilan govdesi: 2D sunucuda kisa (en fazla 3 top), 3D sunucuda uzayabilir.
+  const AVATAR = {
+    1: { minSegments: 0, maxSegments: 0, tilesPerSegment: 10 },
+    2: { minSegments: 5, maxSegments: 26, tilesPerSegment: 10 }
+  };
+
   function getServer(id) {
     const server = SERVERS[id];
     if (!server) return null;
@@ -48,5 +54,5 @@
     return Object.assign({}, server, { worldWidth, worldDepth, totalTiles: server.cols * server.rows });
   }
 
-  return { SERVERS, COLORS, PHYSICS, CAPTURE, getServer };
+  return { SERVERS, COLORS, PHYSICS, CAPTURE, AVATAR, getServer };
 });

@@ -253,7 +253,7 @@ export class Game {
   upsertPlayer(data, tiles) {
     let avatar = this.players.get(data.id);
     if (!avatar) {
-      avatar = new Avatar(this.scene, data);
+      avatar = new Avatar(this.scene, data, this.config.id);
       avatar.isSelf = data.id === this.self.id;
       this.players.set(data.id, avatar);
     } else {
@@ -301,30 +301,55 @@ export class Game {
 
   updateTrails(trails) {
     const active = new Set();
+    const maxPoints = 600;
+    const halfWidth = 0.3; // kalın iz
+
     for (const trail of trails) {
       active.add(trail.id);
-      let line = this.trails.get(trail.id);
-      if (!line) {
-        const material = new THREE.LineBasicMaterial({ color: this.owners[trail.id]?.color || '#ffffff', transparent: true, opacity: 0.95 });
+      let mesh = this.trails.get(trail.id);
+      if (!mesh) {
+        const material = new THREE.MeshBasicMaterial({
+          color: this.owners[trail.id]?.color || '#ffffff',
+          transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false
+        });
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(600 * 3), 3));
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((maxPoints - 1) * 18), 3));
         geometry.setDrawRange(0, 0);
-        line = new THREE.Line(geometry, material);
-        line.frustumCulled = false;
-        this.scene.add(line);
-        this.trails.set(trail.id, line);
+        mesh = new THREE.Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 4;
+        this.scene.add(mesh);
+        this.trails.set(trail.id, mesh);
       }
-      const array = line.geometry.attributes.position.array;
-      const count = Math.min(trail.pts.length, 600);
-      for (let i = 0; i < count; i++) {
-        array[i * 3] = trail.pts[i][0];
-        array[i * 3 + 1] = 0.7;
-        array[i * 3 + 2] = trail.pts[i][1];
+      const color = this.owners[trail.id]?.color;
+      if (color && mesh.material.color.getHexString() !== String(color).replace('#', '').toLowerCase()) {
+        mesh.material.color.set(color);
       }
-      line.geometry.setDrawRange(0, count);
-      line.geometry.attributes.position.needsUpdate = true;
+
+      const pts = trail.pts;
+      const count = Math.min(pts.length, maxPoints);
+      const array = mesh.geometry.attributes.position.array;
+      let v = 0;
+      for (let i = 0; i < count - 1; i++) {
+        const x1 = pts[i][0], z1 = pts[i][1];
+        const x2 = pts[i + 1][0], z2 = pts[i + 1][1];
+        const len = Math.hypot(x2 - x1, z2 - z1) || 1;
+        const nx = -(z2 - z1) / len * halfWidth;
+        const nz = (x2 - x1) / len * halfWidth;
+        const y = 0.72;
+        const quad = [
+          [x1 + nx, y, z1 + nz], [x1 - nx, y, z1 - nz], [x2 + nx, y, z2 + nz],
+          [x1 - nx, y, z1 - nz], [x2 - nx, y, z2 - nz], [x2 + nx, y, z2 + nz]
+        ];
+        for (const p of quad) {
+          array[v++] = p[0]; array[v++] = p[1]; array[v++] = p[2];
+        }
+      }
+      mesh.geometry.setDrawRange(0, v / 3);
+      mesh.geometry.attributes.position.needsUpdate = true;
     }
-    for (const [id, line] of this.trails) {
+
+    for (const [id, mesh] of this.trails) {
       if (!active.has(id)) this.clearTrail(id);
     }
   }
@@ -343,6 +368,11 @@ export class Game {
     if (event.playerId === this.self.id && event.count > 0) {
       this.sparkBurst(this.local.x, this.local.z, event.color);
     }
+  }
+
+  onWipe(event) {
+    this.territory.clearTiles(event.tiles || []);
+    this.clearTrail(event.playerId);
   }
 
   onDeath(event) {
@@ -403,6 +433,8 @@ export class Game {
   animate(now) {
     if (!this.running) return;
     this.animationId = requestAnimationFrame(this.animate);
+    // 80 FPS üstü gereksiz GPU yükü: kareleri sınırla.
+    if (now - this.lastFrame < 1000 / 80 - 1) return;
     const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
     this.lastFrame = now;
     this.time += dt;
