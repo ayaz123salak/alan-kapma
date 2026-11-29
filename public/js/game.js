@@ -22,7 +22,7 @@ export class Game {
     this.effects = [];
     this.keys = new Set();
     this.touchEnabled = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-    this.touch = { f: false, b: false, l: false, r: false, shift: false, jump: false };
+    this.touch = { f: false, b: false, l: false, r: false, shift: false, jump: false, left: false, right: false };
     this.touchCleanup = [];
     this.running = false;
     this.time = 0;
@@ -124,6 +124,10 @@ export class Game {
     const knob = document.getElementById('joystick-knob');
     const runBtn = document.getElementById('touch-run');
     const jumpBtn = document.getElementById('touch-jump');
+    const turnLeftBtn = document.getElementById('touch-left');
+    const turnRightBtn = document.getElementById('touch-right');
+    const turnRow = document.getElementById('touch-turn');
+    if (this.mode === '2d') turnRow?.classList.add('hidden');
 
     const updateJoy = (event) => {
       const rect = joy.getBoundingClientRect();
@@ -135,10 +139,10 @@ export class Game {
       const len = Math.hypot(dx, dy);
       if (len > max) { dx = dx / len * max; dy = dy / len * max; }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      this.touch.f = dy < -max * 0.4;
-      this.touch.b = dy > max * 0.4;
-      this.touch.l = dx < -max * 0.4;
-      this.touch.r = dx > max * 0.4;
+      this.touch.f = dy < -max * 0.25;
+      this.touch.b = dy > max * 0.25;
+      this.touch.l = dx < -max * 0.25;
+      this.touch.r = dx > max * 0.25;
     };
     const endJoy = () => {
       this.touch.f = this.touch.b = this.touch.l = this.touch.r = false;
@@ -171,6 +175,8 @@ export class Game {
     };
     hold(runBtn, 'shift');
     hold(jumpBtn, 'jump');
+    hold(turnLeftBtn, 'left');
+    hold(turnRightBtn, 'right');
 
     let look = null;
     on(this.canvas, 'pointerdown', (event) => {
@@ -439,6 +445,11 @@ export class Game {
     this.lastFrame = now;
     this.time += dt;
 
+    // 3D'de dokunmatik SOL/SAĞ ile kamerayı döndür.
+    if (this.mode !== '2d') {
+      if (this.touch.left) this.local.yaw += 1.9 * dt;
+      if (this.touch.right) this.local.yaw -= 1.9 * dt;
+    }
     const input = this.readInput();
     this.stepLocal(dt, input);
     this.inputAccumulator += dt;
