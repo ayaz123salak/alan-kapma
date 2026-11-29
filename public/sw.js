@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'alan-kapma-v6';
+const CACHE = 'alan-kapma-v7';
 
 const SHELL = [
   '/',

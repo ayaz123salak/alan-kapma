@@ -6,10 +6,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  // Şehir haritası: 100 x 150 kare, kare başına 1 birim.
+  // Şehir haritası: 250 x 250 kare (kare), kare başına 1 birim.
   const SERVERS = {
-    1: { id: 1, name: 'SERVER 1', label: 'Sehir - 2D Ustten', mode: '2d', cols: 100, rows: 150, tileSize: 1 },
-    2: { id: 2, name: 'SERVER 2', label: 'Sehir - 3D Normal', mode: '3d', cols: 100, rows: 150, tileSize: 1 }
+    1: { id: 1, name: 'SERVER 1', label: 'Sehir - 2D Ustten', mode: '2d', cols: 250, rows: 250, tileSize: 1 },
+    2: { id: 2, name: 'SERVER 2', label: 'Sehir - 3D Normal', mode: '3d', cols: 250, rows: 250, tileSize: 1 }
   };
 
   const COLORS = [

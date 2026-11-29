@@ -25,7 +25,7 @@
     const depth = config.worldDepth;
     const roadStep = 25;
 
-    // 100 x 150 dunya: 4 dikey + 6 yatay yol, 15 genis ada.
+    // 250 x 250 dunya: 10 dikey + 10 yatay yol, kare sehir.
     const roadXs = [];
     const roadZs = [];
     for (let x = -width / 2 + roadStep / 2; x < width / 2; x += roadStep) roadXs.push(x);

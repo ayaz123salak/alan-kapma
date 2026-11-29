@@ -114,10 +114,16 @@ class GameWorld {
 
   spawnPoint(playerId) {
     const { cols, rows } = this.config;
+    const midX = Math.floor(cols / 2);
+    const midY = Math.floor(rows / 2);
+    // Kare haritada herkes merkezden doğar; birbirlerinin alanına binmesinler.
     const anchors = [
-      { tx: 10, ty: 10 }, { tx: cols - 11, ty: 10 },
-      { tx: 10, ty: rows - 11 }, { tx: cols - 11, ty: rows - 11 },
-      { tx: Math.floor(cols / 2), ty: 10 }, { tx: Math.floor(cols / 2), ty: rows - 11 }
+      { tx: midX, ty: midY },
+      { tx: midX + 8, ty: midY },
+      { tx: midX, ty: midY + 8 },
+      { tx: midX + 8, ty: midY + 8 },
+      { tx: midX - 8, ty: midY },
+      { tx: midX, ty: midY - 8 }
     ];
     const base = anchors[this.spawnCursor % anchors.length];
     this.spawnCursor++;

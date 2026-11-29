@@ -46,7 +46,7 @@ export class Territory {
     for (const [id, info] of Object.entries(owners)) {
       if (this.colors[id] !== info.color) { this.colors[id] = info.color; changed = true; }
     }
-    // Snapshot gelince gereksiz yere 15000 kareyi yeniden çizme.
+    // Snapshot gelince gereksiz yere 62500 kareyi yeniden çizme.
     if (changed) this.redraw();
   }
 
@@ -59,7 +59,7 @@ export class Territory {
     if (colorChanged) {
       this.redraw();
     } else {
-      // Sadece değişen kareleri boya; 15000 kareyi baştan çizme.
+      // Sadece değişen kareleri boya; 62500 kareyi baştan çizme.
       for (const index of indices) if (index >= 0 && index < this.tiles.length) this.paintTile(index);
       this.drawGrid();
       this.texture.needsUpdate = true;

@@ -80,12 +80,12 @@ Oyun PWA olarak paketlendi: `public/sw.js`, PNG uygulama ikonları, `apple-touch
 
 | Sunucu | Görünüm | Kare | Izgara | Dünya |
 |---|---|---|---|---|
-| SERVER 1 | **2D üstten** (perspektifsiz) | 15000 | 100 × 150 | 100 × 150 birim |
-| SERVER 2 | **3D normal** (kamera + derinlik) | 15000 | 100 × 150 | 100 × 150 birim |
+| SERVER 1 | **2D üstten** (perspektifsiz) | 62500 | 250 × 250 | 250 × 250 birim |
+| SERVER 2 | **3D normal** (kamera + derinlik) | 62500 | 250 × 250 | 250 × 250 birim |
 
 SERVER 1'de kamera doğrudan yukarıdan bakar; WASD ekran eksenine göre hareket eder, fare tekerleği yakınlaştırır. SERVER 2 ise önceki 3D kamera, fare ile kamera döndürme ve zıplama görünümünü korur. Fizik, çarpışma ve alan kapma kuralları iki sunucuda da aynıdır.
 
-**Şehir düzeni:** Kare boyutu **1 birim**; iki sunucu da 100 × 150 ızgara kullanır (15000 kare). Deniz, kıyı, vapur ve 15 Temmuz Köprüsü kaldırıldı; menüdeki köprü/su görselleri de temizlendi. Yerlerine geniş şehir yolları, parklar ve mağazalar (AVM, ŞOK, A101, BİM) eklendi. Bina sayısı azaltıldı: **4 mağaza + 11 ev = 15 yapı**. Başlangıç alanı 5 karedir (merkez + 4 komşu).
+**Şehir düzeni:** Kare boyutu **1 birim**; iki sunucu da **250 × 250 kare** ızgara kullanır (62500 kare). Harita karedir; deniz, kıyı, vapur ve 15 Temmuz Köprüsü kaldırıldı; menüdeki köprü/su görselleri de temizlendi. Yerlerine geniş şehir yolları, parklar ve mağazalar (AVM, ŞOK, A101, BİM) eklendi. Başlangıç alanı 5 karedir (merkez + 4 komşu); oyuncular haritanın merkezinden doğar.
 
 **Bina çarpışması:** Şehir planı `shared/city.js` içinde tek bir tohumla üretilir; sunucu çarpışmayı, istemci aynı geometriyi çizer. Oyuncunun 1.1 birimlik gövdesi bina kutularına değdiğinde kaydırılarak dışarı itilir; bu doğrulama sunucuda yapılır, istemci aynı hesabı tahmin için kullanır. Mağazaların içine de girilemez.
 
