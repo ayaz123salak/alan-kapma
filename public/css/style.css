@@ -69,9 +69,11 @@ button, input { font-family: inherit; }
 .menu-body {
   position: relative; z-index: 2; flex: 1; min-height: 0;
   display: grid; grid-template-columns: minmax(320px, 560px) minmax(240px, 380px);
-  gap: clamp(24px, 5vw, 80px); align-items: center; justify-content: center;
-  padding: clamp(16px, 3vh, 36px) clamp(24px, 5vw, 80px);
+  gap: clamp(24px, 5vw, 80px); align-items: start; justify-content: center;
+  padding: clamp(16px, 3vh, 36px) clamp(24px, 5vw, 80px) 28px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
 }
+.menu-panel, .menu-side { margin-block: auto; }
 .menu-panel {
   background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
   padding: clamp(20px, 3vh, 32px); box-shadow: 0 30px 80px rgba(0,0,0,.35); backdrop-filter: blur(18px);
@@ -246,7 +248,7 @@ kbd.wide { min-width:44px; }
 .lock-box button:hover { filter:brightness(1.1); }
 
 @media (max-width: 900px) {
-  .menu-body { grid-template-columns: 1fr; overflow-y:auto; align-items:start; }
+  .menu-body { grid-template-columns: 1fr; }
   .menu-side { display:none; }
   .controls-bar .key-group:nth-child(n+4) { display:none; }
   .minimap-wrap { width:80px; height:120px; }

@@ -105,23 +105,33 @@ let installPrompt = null;
 
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installText = isIOS
+  ? 'iPhone: Safari → Paylaş → Ana Ekrana Ekle'
+  : 'Android: Chrome menüsü → Uygulamayı yükle / Ana ekrana ekle';
 
-if (isIOS && !navigator.standalone) {
-  installHint.textContent = 'iOS: Safari → Paylaş → Ana Ekrana Ekle';
+// Buton her zaman durur; destekleniyorsa gerçek kurulum, desteklenmiyorsa yol gösterir.
+installButton.classList.remove('hidden');
+if (!navigator.standalone) {
+  installHint.textContent = installText;
   installHint.classList.remove('hidden');
 }
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   installPrompt = event;
-  installButton.classList.remove('hidden');
 });
 
 installButton.addEventListener('click', async () => {
-  if (!installPrompt) return;
+  if (!installPrompt) {
+    ui.showNotice(installText);
+    return;
+  }
   installPrompt.prompt();
   const { outcome } = await installPrompt.userChoice;
-  if (outcome === 'accepted') installButton.classList.add('hidden');
+  if (outcome === 'accepted') {
+    installButton.classList.add('hidden');
+    installHint.classList.add('hidden');
+  }
   installPrompt = null;
 });
 
